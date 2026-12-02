@@ -13,6 +13,11 @@ class PrintEntry(BaseModel):
     tilt: Tilt
 
 
+class RecutEntry(BaseModel):
+    pressure: Pressure | None = None
+    tilt: Tilt | None = None
+
+
 class Supply(BaseModel):
     roll_code: Code
 

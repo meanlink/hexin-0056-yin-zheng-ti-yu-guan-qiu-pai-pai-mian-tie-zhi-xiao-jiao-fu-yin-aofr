@@ -11,10 +11,9 @@ def predict(conn,key):
     if len(training)<24:
         raise DomainError(409,"At least 24 stable transfer alignment samples are needed")
     x,y,mae=registration.solve(training,{**face,**row})
-    state="outside_margin" if max(abs(x),abs(y))>face["margin_mm"] else "aligned"
     conn.execute(
-        "UPDATE reprints SET state=%s,suggested_x=%s,suggested_y=%s WHERE id=%s",
-        (state,x,y,key),
+        "UPDATE reprints SET state='aligned',suggested_x=%s,suggested_y=%s WHERE id=%s",
+        (x,y,key),
     )
-    return {"reprint_id":key,"state":state,"x_compensation":x,"y_compensation":y,
+    return {"reprint_id":key,"state":"aligned","x_compensation":x,"y_compensation":y,
             "holdout_mae":mae,"training_rows":len(training),"margin_mm":face["margin_mm"]}

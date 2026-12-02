@@ -3,9 +3,8 @@ from domain import issue,models,reprints
 
 
 def check(conn,key,body,actor):
-    entry=issue.strip(conn,key)
+    entry=issue.strip(conn,key,lock=True)
     plan=reprints.find(conn,entry["reprint_id"],lock=True)
-    entry=issue.strip(conn,key)
     if entry["status"]!="issued" or plan["operator_id"]==actor:
         raise DomainError(409,"An issued strip must be measured by a different verifier")
     face=models.pattern(conn,plan["template_code"])

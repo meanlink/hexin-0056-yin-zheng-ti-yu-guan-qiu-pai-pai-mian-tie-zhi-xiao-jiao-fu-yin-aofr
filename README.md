@@ -19,9 +19,9 @@ docker compose exec -T backend python -m scripts.seed_demo
 
 1. 08:30 查 `/face-patterns/HEAD-230`，宽 230 mm。
 2. 调用 `POST /reprints`。本次压力档 5，模拟倾角 2°。
-3. 查 worker 结果中的两轴补偿与边缘限度。超边缘限度不能发料。
-4. 向 `/cut-strip` 提交卷号。190 mm 卷不够宽，换 240 mm。
-5. 主管提交 `/transfer-strips/{id}/measure` 横纵残差。横向 1.7 mm 的转移条记废耗，原印次允许重切。
-6. 实测横向 0.2 mm、纵向 -0.3 mm 后，印次和贴纸一起结项。领用和废耗按原卷回查。
+3. 查 worker 结果中的两轴补偿与边缘限度。裁条按当次估偏连同同卷最近废条的额外偏差（两轴取实测残差减裁切补偿和当时估偏，无废条按预测）合成最终补偿，越边缘限度只停该卷发料。
+4. 向 `/cut-strip` 提交卷号。190 mm 卷不够宽，换 240 mm。整单同时只发一条待测。
+5. 主管提交 `/transfer-strips/{id}/measure` 横纵残差。横向 1.7 mm 的转移条记废耗到原卷，原印次允许重切；换压力或倾角走 `POST /reprints/{id}/recut` 重新估偏，推算失败重试不重复记废。
+6. 实测横向 0.2 mm、纵向 -0.3 mm 后，印次和贴纸一起结项。领用、废耗与每条的补偿、实测按印次回查。
 
 四个输入为跨度、弯缘、压力挡和倾角。使用三成分 PLS 拟合横纵偏差，末六条留样报告各自 MAE，再用全量重拟合。补偿和实际测量分别记录。五服务为 API 网关、FastAPI、Python worker、PostgreSQL、Redis。迁移和状态在 `backend/migrations` 与 `backend/domain`。本地可用 Compose 启 db、redis，在 backend 安装依赖后分别运行 `uvicorn main:app` 与 `python -m core.queue_worker`。配置见 `.env.example`，许可见 LICENSE。

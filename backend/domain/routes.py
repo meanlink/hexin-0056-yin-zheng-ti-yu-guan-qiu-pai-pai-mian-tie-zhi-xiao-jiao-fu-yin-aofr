@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from core.access import allow
 from core.db import transaction
 from domain import history, issue, ledger, models, press_receipt, reprints
-from domain.contracts import Code, FaceCheck, Historical, PrintEntry, Supply
+from domain.contracts import Code, FaceCheck, Historical, PrintEntry, RecutEntry, Supply
 
 router=APIRouter()
 
@@ -36,6 +36,12 @@ def new(body:PrintEntry,user=Depends(allow("operator","admin"))):
 def print_log(key:int,_=Depends(allow())):
     with transaction() as conn:
         return ledger.print_record(conn,key)
+
+
+@router.post("/reprints/{key}/recut",status_code=202)
+def recut(key:int,body:RecutEntry,user=Depends(allow("operator","admin"))):
+    with transaction() as conn:
+        return reprints.recut(conn,key,body,user["id"])
 
 
 @router.post("/reprints/{key}/cut-strip",status_code=201)
